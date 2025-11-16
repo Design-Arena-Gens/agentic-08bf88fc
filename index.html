@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Route Selector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #333;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .result-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .bus-time {
+            font-size: 24px;
+            color: #667eea;
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .current-time {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚌 Bus Route Selector</h1>
+        <p class="subtitle">Find your next available bus</p>
+
+        <form id="busForm">
+            <div class="form-group">
+                <label for="origin">Origin</label>
+                <select id="origin" required>
+                    <option value="">Select origin...</option>
+                    <option value="Downtown">Downtown</option>
+                    <option value="Airport">Airport</option>
+                    <option value="University">University</option>
+                    <option value="Shopping Mall">Shopping Mall</option>
+                    <option value="Train Station">Train Station</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <select id="destination" required>
+                    <option value="">Select destination...</option>
+                    <option value="Downtown">Downtown</option>
+                    <option value="Airport">Airport</option>
+                    <option value="University">University</option>
+                    <option value="Shopping Mall">Shopping Mall</option>
+                    <option value="Train Station">Train Station</option>
+                </select>
+            </div>
+
+            <button type="submit">Find Next Bus</button>
+        </form>
+
+        <div id="result" class="result">
+            <h2>Next Available Bus</h2>
+            <div class="result-content">
+                <div class="result-row">
+                    <span class="result-label">Route:</span>
+                    <span class="result-value" id="routeInfo"></span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Day:</span>
+                    <span class="result-value" id="dayInfo"></span>
+                </div>
+                <div class="bus-time" id="busTime"></div>
+            </div>
+        </div>
+
+        <div class="current-time">
+            Current time: <span id="currentTime"></span>
+        </div>
+    </div>
+
+    <script>
+        // Bus schedule - times in 24-hour format
+        const busSchedules = {
+            'Downtown-Airport': ['06:00', '07:30', '09:00', '10:30', '12:00', '14:00', '16:00', '18:00', '20:00'],
+            'Airport-Downtown': ['06:30', '08:00', '09:30', '11:00', '12:30', '14:30', '16:30', '18:30', '20:30'],
+            'Downtown-University': ['07:00', '08:00', '09:00', '10:00', '12:00', '14:00', '16:00', '17:00', '18:00'],
+            'University-Downtown': ['07:30', '08:30', '09:30', '10:30', '12:30', '14:30', '16:30', '17:30', '18:30'],
+            'Downtown-Shopping Mall': ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
+            'Shopping Mall-Downtown': ['08:30', '10:30', '12:30', '14:30', '16:30', '18:30', '20:30'],
+            'Downtown-Train Station': ['06:00', '07:00', '08:00', '09:00', '11:00', '13:00', '15:00', '17:00', '19:00'],
+            'Train Station-Downtown': ['06:30', '07:30', '08:30', '09:30', '11:30', '13:30', '15:30', '17:30', '19:30'],
+            'Airport-University': ['07:00', '09:00', '12:00', '15:00', '18:00'],
+            'University-Airport': ['07:30', '09:30', '12:30', '15:30', '18:30'],
+            'Airport-Shopping Mall': ['08:00', '11:00', '14:00', '17:00'],
+            'Shopping Mall-Airport': ['08:30', '11:30', '14:30', '17:30'],
+            'Airport-Train Station': ['06:30', '08:30', '10:30', '13:00', '16:00', '19:00'],
+            'Train Station-Airport': ['07:00', '09:00', '11:00', '13:30', '16:30', '19:30'],
+            'University-Shopping Mall': ['09:00', '11:00', '13:00', '15:00', '17:00'],
+            'Shopping Mall-University': ['09:30', '11:30', '13:30', '15:30', '17:30'],
+            'University-Train Station': ['07:00', '09:00', '11:00', '14:00', '17:00', '19:00'],
+            'Train Station-University': ['07:30', '09:30', '11:30', '14:30', '17:30', '19:30'],
+            'Shopping Mall-Train Station': ['08:00', '10:00', '13:00', '16:00', '19:00'],
+            'Train Station-Shopping Mall': ['08:30', '10:30', '13:30', '16:30', '19:30']
+        };
+
+        // Update current time display
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        // Convert time string to minutes since midnight
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        // Find next available bus
+        function findNextBus(origin, destination, currentTime) {
+            const routeKey = `${origin}-${destination}`;
+            const schedule = busSchedules[routeKey];
+
+            if (!schedule) {
+                return null;
+            }
+
+            const currentMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
+
+            // Check today's schedule
+            for (const busTime of schedule) {
+                const busMinutes = timeToMinutes(busTime);
+                if (busMinutes > currentMinutes) {
+                    return {
+                        time: busTime,
+                        day: 'Today',
+                        date: currentTime.toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        })
+                    };
+                }
+            }
+
+            // If no bus today, return first bus tomorrow
+            const tomorrow = new Date(currentTime);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            return {
+                time: schedule[0],
+                day: 'Tomorrow',
+                date: tomorrow.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                })
+            };
+        }
+
+        // Handle form submission
+        document.getElementById('busForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const origin = document.getElementById('origin').value;
+            const destination = document.getElementById('destination').value;
+            const resultDiv = document.getElementById('result');
+
+            // Validate same location
+            if (origin === destination) {
+                resultDiv.className = 'result error show';
+                resultDiv.querySelector('h2').textContent = '⚠️ Error';
+                resultDiv.querySelector('.result-content').innerHTML =
+                    '<p style="color: #333; text-align: center; margin: 0;">Origin and destination cannot be the same.</p>';
+                return;
+            }
+
+            const currentTime = new Date();
+            const nextBus = findNextBus(origin, destination, currentTime);
+
+            if (!nextBus) {
+                resultDiv.className = 'result error show';
+                resultDiv.querySelector('h2').textContent = '⚠️ No Route Available';
+                resultDiv.querySelector('.result-content').innerHTML =
+                    '<p style="color: #333; text-align: center; margin: 0;">No bus route found for this combination.</p>';
+                return;
+            }
+
+            // Display result
+            resultDiv.className = 'result show';
+            resultDiv.querySelector('h2').textContent = 'Next Available Bus';
+            document.getElementById('routeInfo').textContent = `${origin} → ${destination}`;
+            document.getElementById('dayInfo').textContent = `${nextBus.day} (${nextBus.date})`;
+            document.getElementById('busTime').textContent = nextBus.time;
+        });
+
+        // Prevent selecting same origin and destination
+        document.getElementById('origin').addEventListener('change', function() {
+            const destination = document.getElementById('destination');
+            if (this.value && this.value === destination.value) {
+                destination.value = '';
+            }
+        });
+
+        document.getElementById('destination').addEventListener('change', function() {
+            const origin = document.getElementById('origin');
+            if (this.value && this.value === origin.value) {
+                origin.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
